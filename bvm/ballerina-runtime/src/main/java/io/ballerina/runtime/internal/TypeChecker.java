@@ -56,6 +56,7 @@ import io.ballerina.runtime.internal.types.BTupleType;
 import io.ballerina.runtime.internal.types.BType;
 import io.ballerina.runtime.internal.types.BTypeReferenceType;
 import io.ballerina.runtime.internal.types.BUnionType;
+import io.ballerina.runtime.internal.types.TypeIdSupplier;
 import io.ballerina.runtime.internal.types.TypeWithShape;
 import io.ballerina.runtime.internal.utils.ErrorUtils;
 import io.ballerina.runtime.internal.values.DecimalValue;
@@ -665,6 +666,13 @@ public final class TypeChecker {
     private static boolean isSubType(Context cx, Type source, Type target) {
         if (source instanceof CacheableTypeDescriptor sourceCacheableType &&
                 target instanceof CacheableTypeDescriptor targetCacheableType) {
+            if (source == target) {
+                return true;
+            }
+            if (TypeIdSupplier.isAnon(sourceCacheableType.typeId()) ||
+                    TypeIdSupplier.isAnon(targetCacheableType.typeId())) {
+                return isSubTypeInner(cx, source, target);
+            }
             if (sourceCacheableType.typeId() == targetCacheableType.typeId()) {
                 return true;
             }
