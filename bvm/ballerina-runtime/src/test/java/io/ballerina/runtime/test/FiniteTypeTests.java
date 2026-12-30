@@ -20,6 +20,7 @@ package io.ballerina.runtime.test;
 
 import io.ballerina.runtime.internal.TypeChecker;
 import io.ballerina.runtime.internal.types.BFiniteType;
+import io.ballerina.runtime.internal.types.TypeIdSupplier;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -74,6 +75,7 @@ public class FiniteTypeTests {
 
         Assert.assertEquals(first.toString(), "7");
         Assert.assertEquals(first, second);
-        Assert.assertNotEquals(first.typeId(), second.typeId());
+        Assert.assertEquals(first.typeId(), TypeIdSupplier.ANON_ID);
+        Assert.assertEquals(second.typeId(), TypeIdSupplier.ANON_ID);
     }
 }

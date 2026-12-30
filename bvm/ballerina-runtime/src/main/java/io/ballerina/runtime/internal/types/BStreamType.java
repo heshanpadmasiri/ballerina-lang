@@ -192,12 +192,16 @@ public class BStreamType extends BType implements StreamType {
                 BStreamTypeCache::createNewValue);
 
         public static Value get(Type constraint, Type completion) {
+            if (TypeIdSupplier.isAnon(((CacheableTypeDescriptor) constraint).typeId()) ||
+                    TypeIdSupplier.isAnon(((CacheableTypeDescriptor) completion).typeId())) {
+                return new Value(TypeIdSupplier.ANON_ID, null);
+            }
             return CACHE.get(new Key(((CacheableTypeDescriptor) constraint).typeId(),
                         ((CacheableTypeDescriptor) completion).typeId()));
         }
 
         private static Value createNewValue(Key key) {
-            return new Value(TypeIdSupplier.getAnonId(), TypeCheckCacheFactory.create());
+            return new Value(TypeIdSupplier.getNamedId(), TypeCheckCacheFactory.create());
         }
     }
 }

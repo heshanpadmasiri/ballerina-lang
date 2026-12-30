@@ -251,7 +251,7 @@ public class BFiniteType extends BType implements FiniteType {
         }
 
         private static TypeCheckFlyweight create(String originalName) {
-            return new TypeCheckCacheData.TypeCheckFlyweight(TypeIdSupplier.getAnonId(),
+            return new TypeCheckCacheData.TypeCheckFlyweight(TypeIdSupplier.getNamedId(),
                     TypeCheckCacheFactory.create());
         }
     }

@@ -44,7 +44,8 @@ public final class TypeIdSupplier {
     private static final Map<TypeIdentifier, Integer> cache = CacheFactory.createCachingHashMap();
     private static final AtomicInteger nextNamedId = new AtomicInteger(MAX_RESERVED_ID);
     private static final AtomicInteger nextReservedId = new AtomicInteger(0);
-    private static final AtomicInteger nextAnonId = new AtomicInteger(-2);
+    // Shared by every anonymous type. It carries no identity: never compare it or use it as a cache key.
+    public static final int ANON_ID = -1;
     private static final AtomicBoolean reservedIdsExhausted = new AtomicBoolean(false);
 
     private TypeIdSupplier() {
@@ -84,8 +85,7 @@ public final class TypeIdSupplier {
     }
 
     public static int getAnonId() {
-        assert nextAnonId.get() > Integer.MIN_VALUE + 1;
-        return nextAnonId.getAndDecrement();
+        return ANON_ID;
     }
 
     public static IdKind kind(int id) {

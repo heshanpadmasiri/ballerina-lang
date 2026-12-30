@@ -18,7 +18,6 @@
 
 package io.ballerina.runtime.internal.types.semtype;
 
-import com.github.benmanes.caffeine.cache.LoadingCache;
 import io.ballerina.runtime.api.types.semtype.Definition;
 import io.ballerina.runtime.internal.types.TypeIdSupplier;
 
@@ -35,13 +34,11 @@ import java.util.function.IntFunction;
 public class FlyweightLookupTable<E extends Definition> {
 
     private final IntFunction<TypeCheckCacheFlyweight<E>> createFn;
-    private final LoadingCache<Integer, TypeCheckCacheFlyweight<E>> unnamedTypeCache;
     private final Map<Integer, TypeCheckCacheFlyweight<E>> namedTypeCache = CacheFactory.createCachingHashMap();
     private final TypeCheckCacheFlyweight[] reservedLAT;
 
     public FlyweightLookupTable(IntFunction<TypeCheckCacheFlyweight<E>> createFn) {
         this.createFn = createFn;
-        this.unnamedTypeCache = CacheFactory.createCache(createFn::apply);
         this.reservedLAT = new TypeCheckCacheFlyweight[TypeIdSupplier.MAX_RESERVED_ID];
     }
 
@@ -49,7 +46,7 @@ public class FlyweightLookupTable<E extends Definition> {
         return switch (TypeIdSupplier.kind(typeId)) {
             case RESERVED -> getReserved(typeId);
             case NAMED -> getNamed(typeId);
-            case UNNAMED -> getUnnamed(typeId);
+            case UNNAMED -> createFn.apply(typeId); // not cached: anonymous types share one id
         };
     }
 
@@ -61,10 +58,6 @@ public class FlyweightLookupTable<E extends Definition> {
             reservedLAT[typeId] = o;
         }
         return (TypeCheckCacheFlyweight<E>) o;
-    }
-
-    private TypeCheckCacheFlyweight<E> getUnnamed(int typeId) {
-        return unnamedTypeCache.get(typeId);
     }
 
     private TypeCheckCacheFlyweight<E> getNamed(int typeId) {

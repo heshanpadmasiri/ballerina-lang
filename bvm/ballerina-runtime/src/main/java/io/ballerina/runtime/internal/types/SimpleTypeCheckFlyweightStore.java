@@ -18,7 +18,6 @@
 
 package io.ballerina.runtime.internal.types;
 
-import com.github.benmanes.caffeine.cache.LoadingCache;
 import io.ballerina.runtime.api.types.Type;
 import io.ballerina.runtime.api.types.semtype.CacheableTypeDescriptor;
 import io.ballerina.runtime.api.types.semtype.TypeCheckCache;
@@ -34,8 +33,7 @@ import java.util.Map;
  */
 class SimpleTypeCheckFlyweightStore {
 
-    private final LoadingCache<Integer, TypeCheckFlyweight> unnamedTypeCache =
-            CacheFactory.createCache(TypeCheckFlyweight::new);
+    private static final TypeCheckFlyweight ANON = new TypeCheckFlyweight(TypeIdSupplier.ANON_ID, null);
 
     private final TypeCheckFlyweight[] reservedLAT =
             new TypeCheckFlyweight[TypeIdSupplier.MAX_RESERVED_ID];
@@ -46,19 +44,15 @@ class SimpleTypeCheckFlyweightStore {
         if (constraint instanceof CacheableTypeDescriptor cacheableTypeDescriptor) {
             return getInner(cacheableTypeDescriptor.typeId());
         }
-        return new TypeCheckFlyweight(TypeIdSupplier.getAnonId(), TypeCheckCacheFactory.create());
+        return ANON;
     }
 
     private TypeCheckFlyweight getInner(int typeId) {
         return switch (TypeIdSupplier.kind(typeId)) {
             case RESERVED -> getReserved(typeId);
             case NAMED -> getNamed(typeId);
-            case UNNAMED -> getUnnamed(typeId);
+            case UNNAMED -> ANON;
         };
-    }
-
-    private TypeCheckFlyweight getUnnamed(int typeId) {
-        return unnamedTypeCache.get(typeId);
     }
 
     private TypeCheckFlyweight getNamed(int typeId) {
@@ -83,7 +77,7 @@ class SimpleTypeCheckFlyweightStore {
     public record TypeCheckFlyweight(int typeId, TypeCheckCache typeCheckCache) {
 
         public TypeCheckFlyweight(Integer constraintId) {
-            this(TypeIdSupplier.getAnonId(), TypeCheckCacheFactory.create());
+            this(TypeIdSupplier.getNamedId(), TypeCheckCacheFactory.create());
         }
     }
 }

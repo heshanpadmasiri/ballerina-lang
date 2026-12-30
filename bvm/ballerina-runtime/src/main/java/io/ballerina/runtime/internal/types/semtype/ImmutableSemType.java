@@ -49,8 +49,8 @@ public abstract sealed class ImmutableSemType extends SemType implements Cacheab
 
     ImmutableSemType(int all, int some, SubType[] subTypeData) {
         super(all, some, subTypeData);
-        this.typeCheckCache = TypeCheckCacheFactory.create();
         this.typeId = TypeIdCache.getTypeId(all, some);
+        this.typeCheckCache = TypeIdSupplier.isAnon(typeId) ? null : TypeCheckCacheFactory.create();
     }
 
     ImmutableSemType(int all) {

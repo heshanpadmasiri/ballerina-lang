@@ -24,6 +24,7 @@ import io.ballerina.runtime.api.utils.TypeUtils;
 import io.ballerina.runtime.api.values.BString;
 import io.ballerina.runtime.api.values.BValue;
 import io.ballerina.runtime.internal.types.BObjectType;
+import io.ballerina.runtime.internal.types.TypeIdSupplier;
 import io.ballerina.runtime.internal.types.TypeWithAcceptedType;
 import io.ballerina.runtime.internal.types.TypeWithShape;
 import io.ballerina.runtime.internal.types.semtype.CacheFactory;
@@ -114,7 +115,9 @@ public class ShapeAnalyzer {
 
     public static boolean canOptimizeInherentTypeCheck(Context cx, Type sourceType, Type targetType) {
         if (sourceType instanceof CacheableTypeDescriptor cacheableSource &&
-                targetType instanceof CacheableTypeDescriptor cacheableTarget) {
+                targetType instanceof CacheableTypeDescriptor cacheableTarget &&
+                !TypeIdSupplier.isAnon(cacheableSource.typeId()) &&
+                !TypeIdSupplier.isAnon(cacheableTarget.typeId())) {
             InherentShapeTestKeys key = new InherentShapeTestKeys(cacheableSource.typeId(), cacheableTarget.typeId());
             Boolean result = inherentShapeTestCache.getIfPresent(key);
             if (result == null) {

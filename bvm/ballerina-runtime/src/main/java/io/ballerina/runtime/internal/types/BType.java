@@ -77,7 +77,7 @@ public abstract non-sealed class BType extends SemType
             typeCheckCache = TypeCheckCacheFactory.get(identifier);
             typeId = TypeIdSupplier.namedId(identifier);
         } else {
-            typeCheckCache = TypeCheckCacheFactory.create();
+            typeCheckCache = null;
             typeId = TypeIdSupplier.getAnonId();
         }
     }

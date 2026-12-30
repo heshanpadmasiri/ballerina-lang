@@ -30,7 +30,6 @@ import io.ballerina.runtime.api.types.semtype.Builder;
 import io.ballerina.runtime.api.types.semtype.Context;
 import io.ballerina.runtime.api.types.semtype.Env;
 import io.ballerina.runtime.api.types.semtype.SemType;
-import io.ballerina.runtime.api.types.semtype.TypeCheckCacheFactory;
 import io.ballerina.runtime.internal.types.semtype.CellAtomicType;
 import io.ballerina.runtime.internal.types.semtype.DefinitionContainer;
 import io.ballerina.runtime.internal.types.semtype.FunctionDefinition;
@@ -98,7 +97,7 @@ public class BFunctionType extends BAnnotatableType implements FunctionType {
     }
 
     protected void resetTypeCheckCaches() {
-        typeCheckCache = TypeCheckCacheFactory.create();
+        typeCheckCache = null;
         typeId = TypeIdSupplier.getAnonId();
     }
 
